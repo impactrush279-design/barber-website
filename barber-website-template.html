@@ -1,0 +1,780 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:ital,wght@0,700;1,700&display=swap" rel="stylesheet">
+<title>Sharp Cuts barbershop</title>
+<meta name="claude:search" content="Barbershop website demo with online booking. Pick a haircut or beard service, choose a day and time slot, add name and phone, choose pay at shop or online, and get a booking ticket as a picture. Dark navy and gold design, mobile friendly.">
+<style>
+:root{color-scheme:dark;--bg:#0a0e1a;--bg2:#0f1526;--card:#141b2f;--line:#252e4a;--gold:#d9b26f;--text:#f6f1e7;--muted:#97a0b5;--yellow:#f5c518}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:Inter,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.6}
+a{color:inherit;text-decoration:none}
+h1,h2,h3{font-family:"Playfair Display",Georgia,serif;font-weight:700}
+.wrap{max-width:1000px;margin:0 auto;padding:0 20px}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:rgba(10,14,26,.88);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.navin{display:flex;justify-content:space-between;align-items:center;padding:14px 20px;max-width:1000px;margin:0 auto}
+.logo{white-space:nowrap;font-family:"Playfair Display",Georgia,serif;font-size:1.1rem;letter-spacing:2px;color:var(--gold);font-weight:700}
+.links{display:flex;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.links a{white-space:nowrap;margin-left:14px;color:var(--muted);font-size:.88rem;transition:color .2s}
+.links a:hover{color:var(--gold)}
+.hero{position:relative;text-align:center;padding:100px 20px 90px;background:radial-gradient(ellipse at 50% 0%,rgba(217,178,111,.22),transparent 62%),linear-gradient(180deg,#0f1526,#0a0e1a);overflow:hidden}
+.hero::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(135deg,rgba(255,255,255,.03) 0 2px,transparent 2px 20px)}
+.hero>*{position:relative}
+.eyebrow{display:inline-block;color:var(--gold);letter-spacing:4px;font-size:.72rem;text-transform:uppercase;border:1px solid var(--line);padding:6px 16px;border-radius:30px;margin-bottom:22px}
+.hero h1{font-size:clamp(2.3rem,8.5vw,4.2rem);line-height:1.1;margin-bottom:6px}
+.hero h1 em{color:var(--gold);font-style:italic}
+.hero p{color:var(--muted);margin:16px auto 30px;max-width:460px}
+.pills{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:36px;font-size:.78rem;color:var(--muted)}
+.pills span{border:1px solid var(--line);border-radius:30px;padding:6px 14px;background:rgba(20,27,47,.7)}
+.btn{display:inline-block;background:linear-gradient(135deg,#ecc987,#c99a4b);color:#1a1405;padding:13px 28px;font-weight:600;border-radius:30px;box-shadow:0 6px 18px rgba(201,154,75,.28);font-size:.95rem}
+.btn.alt{background:transparent;border:1px solid var(--gold);color:var(--gold);margin-left:8px;box-shadow:none}
+section{padding:64px 0}
+h2{text-align:center;color:var(--text);font-size:2rem;margin-bottom:6px}
+h2::after{content:"";display:block;width:56px;height:2px;background:var(--gold);margin:12px auto 34px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px}
+.card{background:var(--card);padding:24px;border-radius:16px;border:1px solid var(--line);cursor:pointer;position:relative;transition:all .22s;user-select:none}
+.card:hover{transform:translateY(-3px);border-color:rgba(217,178,111,.55)}
+.card.selected{background:#2a2410;border-color:var(--yellow);box-shadow:0 0 20px rgba(245,197,24,.55);transform:none}
+.card.selected::after{content:"\2713 Selected";position:absolute;top:14px;right:16px;color:var(--yellow);font-size:.78rem;font-weight:700}
+.card.selected h3{color:var(--yellow)}
+.ico{width:46px;height:46px;border-radius:50%;background:rgba(217,178,111,.12);display:flex;align-items:center;justify-content:center;margin-bottom:12px}
+.card h3{margin-bottom:4px;font-size:1.2rem}
+.price{color:var(--gold);font-weight:700;margin-bottom:4px}
+.card p{color:var(--muted);font-size:.9rem}
+.card input{width:100%;margin-top:12px;padding:11px 12px;background:#0a0e1a;color:var(--text);border:1px solid #38426a;border-radius:8px;font-family:inherit;font-size:.95rem;user-select:text}
+.card input:focus{outline:none;border-color:var(--yellow);box-shadow:0 0 10px rgba(245,197,24,.4)}
+.tapnote{text-align:center;color:var(--muted);font-size:.9rem;margin:-22px 0 26px}
+#booking{display:none;padding-top:10px}
+#booking.show{display:block}
+#booking .wrap{padding-bottom:70px}
+.sub{color:var(--muted);font-family:inherit;font-weight:500;margin:20px 0 10px;font-size:.8rem;text-transform:uppercase;letter-spacing:2px}
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.chip{font-family:inherit;background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px 14px;cursor:pointer;font-size:.9rem;text-align:center;min-width:84px;transition:all .15s}
+.chip small{display:block;color:var(--muted);font-size:.75rem}
+.chip:hover:not(:disabled){border-color:var(--yellow)}
+.chip.on{background:#2a2410;border-color:var(--yellow);color:var(--yellow);box-shadow:0 0 14px rgba(245,197,24,.55)}
+.chip.on small{color:var(--yellow)}
+.chip.off,.chip:disabled{opacity:.35;cursor:not-allowed;text-decoration:line-through}
+.chip.off small{text-decoration:none}
+.hint{color:var(--muted);font-size:.9rem;margin-top:10px}
+.legend{display:flex;gap:16px;flex-wrap:wrap;justify-content:center;font-size:.8rem;color:var(--muted);margin-top:-18px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+.dot.a{background:var(--card);border:1px solid #666}.dot.s{background:var(--yellow)}.dot.b{background:#444}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.form input,.payinput{padding:12px;background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:10px;font-family:inherit;font-size:1rem}
+.payinput{width:100%;margin-top:12px}
+.form input:focus,.payinput:focus{outline:none;border-color:var(--yellow);box-shadow:0 0 10px rgba(245,197,24,.4)}
+.status{color:#ff8a80;font-size:.9rem;margin-top:12px;min-height:1.2em}
+.photos{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.photo{position:relative;aspect-ratio:4/5;border-radius:16px;border:1px dashed #38426a;background:var(--card);display:flex;align-items:center;justify-content:center;cursor:pointer;overflow:hidden;transition:border-color .2s}
+.photo:hover{border-color:var(--gold)}
+.photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.photo.has{border-style:solid;border-color:var(--line)}
+.photo.has .ph{display:none}
+.photo.has .lab small{display:none}
+.ph{text-align:center;font-size:2rem;color:var(--gold);line-height:1.2}
+.ph small{display:block;font-size:.72rem;color:var(--muted);margin-top:4px}
+.gnote{text-align:center;color:var(--muted);font-size:.85rem;margin:-22px 0 22px}
+.info{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}
+.info div{background:var(--card);border:1px solid var(--line);padding:22px;border-radius:16px}
+.info b{color:var(--gold);display:block;margin-bottom:6px}
+.mapbox{margin-top:18px;aspect-ratio:3/1;min-height:110px;border-radius:16px;border:1px dashed #38426a;background:var(--card);display:flex;align-items:center;justify-content:center;color:var(--muted)}
+footer{text-align:center;padding:34px 20px;color:var(--muted);font-size:.85rem;border-top:1px solid var(--line);background:var(--bg2)}
+#bookbar{position:fixed;left:0;right:0;bottom:0;background:rgba(20,27,47,.96);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-top:2px solid var(--yellow);padding:12px 20px;display:none;justify-content:space-between;align-items:center;gap:12px;z-index:10}
+#bookbar.show{display:flex}
+#bookbar span{font-size:.9rem}
+#bookbar .btn{padding:10px 18px;white-space:nowrap}
+body.hasbar .wa{bottom:92px}
+button.btn{border:none;cursor:pointer;font-family:inherit;font-size:1rem}
+button.btn:disabled{opacity:.6;cursor:wait}
+.wa{position:fixed;right:16px;bottom:16px;background:#25d366;width:58px;height:58px;border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(0,0,0,.5);z-index:11;transition:transform .2s}
+.wa:hover{transform:scale(1.08)}
+.done{position:fixed;inset:0;background:rgba(0,0,0,.78);display:flex;align-items:center;justify-content:center;z-index:50;padding:20px}
+.donebox{background:var(--card);border:2px solid var(--gold);border-radius:18px;padding:26px;width:100%;max-width:360px;max-height:92vh;overflow:auto;text-align:center;box-shadow:0 0 30px rgba(217,178,111,.3)}
+.donebox h3{color:var(--gold);margin-bottom:6px;font-size:1.4rem}
+.donebox p{color:var(--text);margin-bottom:18px}
+.tsub{color:var(--muted)!important;font-size:.85rem;margin-bottom:12px!important}
+.trow{display:flex;justify-content:space-between;gap:14px;border-bottom:1px dashed #38426a;padding:8px 0;font-size:.9rem;text-align:left}
+.trow span{color:var(--muted)}
+.trow b{color:var(--gold);text-align:right;word-break:break-word}
+.tbtns{display:grid;gap:10px;margin-top:18px}
+.tbtns .btn{margin:0;width:100%}
+.btn.wa2{background:#25d366;color:#fff;box-shadow:none}
+.btn.alt2{background:transparent;border:1px solid #666;color:var(--text);box-shadow:none}
+.tpreview{display:block;width:100%;height:auto;border-radius:10px;margin:6px 0 10px}
+.tsave{color:var(--muted)!important;font-size:.8rem;margin:0 0 6px!important}
+.btn.wa2{text-align:center}
+.tnote{color:#9be7b0!important;font-size:.8rem;margin:10px 0 0!important}
+
+/* ===== Theme v3: colorful barber-pole palette ===== */
+:root{--bg:#0a1020;--bg2:#0e1730;--card:#131d38;--line:#27345a;--text:#f7f4ee;--muted:#a3adc7;--gold:#ffc94d;--red:#ff4d5e;--blue:#3b82f6;--cyan:#22d3ee}
+body{background:radial-gradient(1000px 500px at 100% 0,rgba(59,130,246,.16),transparent 60%),radial-gradient(900px 500px at 0 30%,rgba(255,77,94,.12),transparent 60%),var(--bg)}
+nav{background:rgba(10,16,32,.9);border-bottom:0;box-shadow:0 1px 0 var(--line)}
+nav::after{content:"";display:block;height:4px;background:repeating-linear-gradient(135deg,var(--red) 0 14px,#fff 14px 28px,var(--blue) 28px 42px);background-size:60px 60px;animation:slide 3s linear infinite}
+@keyframes slide{to{background-position:60px 0}}
+.logo{color:#fff;display:flex;align-items:center;gap:8px}
+.logo::before{content:"";width:12px;height:26px;border-radius:6px;background:repeating-linear-gradient(135deg,var(--red) 0 6px,#fff 6px 12px,var(--blue) 12px 18px);box-shadow:0 0 0 2px rgba(255,255,255,.25)}
+.links a:hover{color:var(--gold)}
+.hero{padding:70px 0 70px;background:radial-gradient(600px 380px at 15% 0,rgba(255,77,94,.38),transparent 65%),radial-gradient(700px 420px at 95% 20%,rgba(59,130,246,.45),transparent 65%),radial-gradient(500px 300px at 50% 100%,rgba(255,201,77,.18),transparent 70%),linear-gradient(180deg,#0e1730,#0a1020);text-align:left}
+.hero::before{background:repeating-linear-gradient(135deg,rgba(255,255,255,.035) 0 2px,transparent 2px 22px)}
+.hero-in{max-width:1000px;margin:0 auto;padding:0 20px;display:flex;align-items:center;gap:30px}
+.hero-text{flex:1;min-width:0}
+.eyebrow{color:#fff;border:0;background:linear-gradient(90deg,var(--red),#ff8a5b);font-weight:600;padding:6px 16px}
+.hero h1 em{background:linear-gradient(90deg,var(--gold),#ff8a5b 60%,var(--red));-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+.hero p{margin-left:0}
+.btn{background:linear-gradient(135deg,#ff6b6b,#e11d48);color:#fff;box-shadow:0 8px 22px rgba(225,29,72,.4)}
+.btn.alt{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.35);color:#fff;box-shadow:none}
+.pills{justify-content:flex-start}
+.pills span{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.18);color:#e6ebf7}
+.pole{display:none;flex:0 0 150px;height:330px;position:relative}
+.pole .tube{position:absolute;left:30px;right:30px;top:22px;bottom:22px;border-radius:14px;border:4px solid rgba(255,255,255,.85);background:repeating-linear-gradient(160deg,var(--red) 0 26px,#fff 26px 52px,var(--blue) 52px 78px);background-size:100% 156px;animation:pole 2.4s linear infinite;box-shadow:0 0 40px rgba(59,130,246,.45),inset 12px 0 18px rgba(255,255,255,.25),inset -12px 0 18px rgba(0,0,0,.25)}
+.pole .cap{position:absolute;left:18px;right:18px;height:26px;border-radius:12px;background:linear-gradient(180deg,#ffe08a,#c99a2e);box-shadow:0 4px 10px rgba(0,0,0,.4)}
+.pole .cap.top{top:0}.pole .cap.bot{bottom:0}
+@keyframes pole{to{background-position:0 156px}}
+@media(min-width:760px){.pole{display:block}.hero{padding:90px 0}}
+@media(max-width:759px){.hero{text-align:center}.hero-in{display:block}.hero p{margin-left:auto}.pills{justify-content:center}}
+@media(prefers-reduced-motion:reduce){nav::after,.pole .tube{animation:none}}
+section{position:relative}
+h2{font-size:2.1rem}
+h2::after{width:90px;height:5px;border-radius:5px;background:linear-gradient(90deg,var(--red) 0 33%,#fff 33% 66%,var(--blue) 66%)}
+#services{background:linear-gradient(180deg,transparent,rgba(59,130,246,.07))}
+.card{background:linear-gradient(160deg,#17234a,#101a36);border-color:#2a3a6a;border-radius:20px}
+.card:hover{border-color:var(--cyan);box-shadow:0 10px 26px rgba(34,211,238,.15)}
+.card.selected{background:linear-gradient(160deg,#3a2f0d,#241d08)}
+.ico{width:54px;height:54px;border-radius:16px;box-shadow:0 6px 14px rgba(0,0,0,.35)}
+.ico svg{stroke:#fff;width:26px;height:26px}
+#services .card:nth-child(1) .ico{background:linear-gradient(135deg,#ff6b6b,#e11d48)}
+#services .card:nth-child(2) .ico{background:linear-gradient(135deg,#3b82f6,#22d3ee)}
+#services .card:nth-child(3) .ico{background:linear-gradient(135deg,#f59e0b,#ef4444)}
+#services .card:nth-child(4) .ico{background:linear-gradient(135deg,#10b981,#22d3ee)}
+#services .card:nth-child(5) .ico{background:linear-gradient(135deg,#ec4899,#8b5cf6)}
+#services .card:nth-child(6) .ico{background:linear-gradient(135deg,#ffc94d,#ff8a5b)}
+#services .card:nth-child(7) .ico{background:linear-gradient(135deg,#64748b,#94a3b8)}
+.price{color:var(--gold);font-size:1.1rem}
+.chip{background:#16224a;border-color:#2c3d6e}
+#booking{background:linear-gradient(180deg,rgba(255,201,77,.06),transparent)}
+#gallery{background:linear-gradient(180deg,rgba(255,77,94,.07),rgba(59,130,246,.07))}
+.photos{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px}
+.photo{border:0;border-radius:22px;aspect-ratio:4/5;box-shadow:0 10px 24px rgba(0,0,0,.35);flex-direction:column;align-items:center;justify-content:center;transition:transform .2s}
+.photo:hover{transform:translateY(-4px)}
+.photo[data-i="0"]{background:linear-gradient(150deg,#ff6b6b,#7c3aed)}
+.photo[data-i="1"]{background:linear-gradient(150deg,#3b82f6,#22d3ee)}
+.photo[data-i="2"]{background:linear-gradient(150deg,#10b981,#0ea5e9)}
+.photo[data-i="3"]{background:linear-gradient(150deg,#f59e0b,#ef4444)}
+.photo[data-i="4"]{background:linear-gradient(150deg,#ec4899,#8b5cf6)}
+.photo[data-i="5"]{background:linear-gradient(150deg,#ef4444,#1e3a8a)}
+.photo .ph{width:100%;height:100%;display:flex;align-items:center;justify-content:center;padding:18px 18px 54px}
+.photo .ph svg{width:100%;max-width:130px;height:auto;filter:drop-shadow(0 6px 10px rgba(0,0,0,.35))}
+.photo .lab{position:absolute;left:0;right:0;bottom:0;padding:26px 12px 12px;background:linear-gradient(0deg,rgba(0,0,0,.65),transparent);text-align:center;font-weight:600;font-size:.95rem;z-index:2}
+.photo .lab small{display:block;font-weight:400;font-size:.7rem;color:rgba(255,255,255,.8);margin-top:1px}
+.photo.has{border:0}
+.info div{border-radius:20px;border-top:4px solid var(--red)}
+.info div:nth-child(2){border-top-color:#fff}
+.info div:nth-child(3){border-top-color:var(--blue)}
+.info b{color:var(--gold)}
+.mapbox{border-radius:20px;background:linear-gradient(135deg,#17234a,#101a36)}
+footer{background:linear-gradient(180deg,#0e1730,#070b17)}
+
+/* ===== hero scene ===== */
+.scene{flex:0 0 min(46%,440px);width:min(46%,440px);height:auto;filter:drop-shadow(0 22px 40px rgba(0,0,0,.5))}
+.hero h1 em{background-image:linear-gradient(90deg,#ffc94d,#ff7a59 55%,#ff4d5e);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+.hero::after{content:"";position:absolute;left:-60px;bottom:-80px;width:240px;height:240px;border-radius:50%;background:radial-gradient(circle,rgba(34,211,238,.28),transparent 70%);pointer-events:none}
+@media(max-width:759px){.scene{display:block;width:100%;max-width:340px;margin:30px auto 0;flex:none}}
+</style>
+</head>
+<body>
+<nav>
+  <div class="navin">
+    <div class="logo">SHARP CUTS</div>
+    <div class="links"><a href="#services">Services</a><a href="#gallery">Gallery</a><a href="#contact">Contact</a></div>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="hero-in">
+    <div class="hero-text">
+      <span class="eyebrow">Barbershop &amp; Grooming</span>
+      <h1>Fresh Cuts.<br><em>Sharp Style.</em></h1>
+      <p>Pick your service, choose a time, and get your booking ticket in one minute. No calls, no waiting.</p>
+      <a class="btn" href="#services">Book Now</a><a class="btn alt" href="#gallery">See Our Work</a>
+      <div class="pills"><span>Walk-ins welcome</span><span>Easy online booking</span><span>Pay at shop or online</span></div>
+    </div>
+    <svg class="scene" viewBox="0 0 420 360" role="img" aria-label="Illustration of a barber shop with a chair, mirror and shelf">
+<defs>
+<linearGradient id="wl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22336e"/><stop offset="1" stop-color="#3b2a73"/></linearGradient>
+<linearGradient id="gd" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe08a"/><stop offset="1" stop-color="#d9962b"/></linearGradient>
+<linearGradient id="gs" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#cdeaff"/><stop offset="1" stop-color="#7fb2ff"/></linearGradient>
+<linearGradient id="lt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff6b7d"/><stop offset="1" stop-color="#b3122f"/></linearGradient>
+<linearGradient id="fl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b2552"/><stop offset="1" stop-color="#0d1330"/></linearGradient>
+<pattern id="sp" width="34" height="34" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><rect width="11" height="34" fill="#ff4d5e"/><rect x="11" width="11" height="34" fill="#fff"/><rect x="22" width="12" height="34" fill="#3b82f6"/></pattern>
+<clipPath id="rc"><rect x="6" y="6" width="408" height="348" rx="30"/></clipPath>
+</defs>
+<g clip-path="url(#rc)">
+<rect x="6" y="6" width="408" height="348" fill="url(#wl)"/>
+<g stroke="#fff" stroke-opacity=".05" stroke-width="2"><path d="M40 6V300M100 6V300M160 6V300M220 6V300M280 6V300M340 6V300M400 6V300"/></g>
+<rect x="6" y="296" width="408" height="58" fill="url(#fl)"/>
+<g fill="#fff" fill-opacity=".08"><path d="M6 296h408v6H6z"/></g>
+<path d="M128 262V128a77 77 0 0 1 154 0V262Z" fill="url(#gd)"/>
+<path d="M140 254V128a65 65 0 0 1 130 0V254Z" fill="url(#gs)"/>
+<path d="M150 254 240 70 262 78 172 254Z" fill="#fff" fill-opacity=".35"/>
+<path d="M186 254 244 140 254 146 202 254Z" fill="#fff" fill-opacity=".25"/>
+<rect x="54" y="116" width="30" height="150" rx="15" fill="#fff"/>
+<rect x="56" y="118" width="26" height="146" rx="13" fill="url(#sp)"/>
+<rect x="50" y="104" width="38" height="18" rx="9" fill="url(#gd)"/>
+<rect x="50" y="260" width="38" height="18" rx="9" fill="url(#gd)"/>
+<rect x="318" y="140" width="84" height="9" rx="4" fill="url(#gd)"/>
+<rect x="326" y="104" width="17" height="36" rx="5" fill="#22d3ee"/><rect x="330" y="96" width="9" height="10" rx="3" fill="#fff"/>
+<rect x="349" y="88" width="20" height="52" rx="6" fill="#ff4d5e"/><rect x="354" y="80" width="10" height="10" rx="3" fill="#fff"/>
+<rect x="376" y="108" width="18" height="32" rx="5" fill="#ffc94d"/><rect x="380" y="101" width="10" height="9" rx="3" fill="#fff"/>
+<rect x="318" y="220" width="84" height="9" rx="4" fill="url(#gd)"/>
+<rect x="328" y="196" width="30" height="24" rx="7" fill="#fff"/><rect x="332" y="190" width="22" height="8" rx="3" fill="#94a3b8"/>
+<rect x="366" y="204" width="28" height="16" rx="4" fill="#3b82f6"/><rect x="370" y="200" width="20" height="5" rx="2" fill="#fff"/>
+<rect x="136" y="150" width="136" height="0"/>
+<rect x="178" y="162" width="54" height="34" rx="14" fill="url(#lt)"/>
+<rect x="162" y="186" width="86" height="92" rx="26" fill="url(#lt)"/>
+<rect x="170" y="196" width="70" height="74" rx="20" fill="#fff" fill-opacity=".12"/>
+<rect x="136" y="244" width="26" height="46" rx="9" fill="#8f0f27"/><rect x="248" y="244" width="26" height="46" rx="9" fill="#8f0f27"/>
+<rect x="148" y="268" width="114" height="32" rx="14" fill="url(#lt)"/>
+<rect x="198" y="298" width="14" height="26" rx="5" fill="#cbd5e1"/>
+<ellipse cx="205" cy="328" rx="52" ry="11" fill="#e2e8f0"/><ellipse cx="205" cy="326" rx="30" ry="6" fill="#94a3b8"/>
+<g fill="#fff"><path d="M30 60l4 10 10 4-10 4-4 10-4-10-10-4 10-4z" opacity=".9"/><path d="M372 52l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" opacity=".8"/><path d="M298 196l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" opacity=".7"/></g>
+<g fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" opacity=".95"><circle cx="352" cy="288" r="9"/><circle cx="352" cy="316" r="9"/><path d="M360 292 392 318M360 312 392 286"/></g>
+</g>
+</svg>
+  </div>
+</header>
+
+<section id="services"><div class="wrap">
+  <h2>Services &amp; Prices</h2>
+  <p class="tapnote">Tap a service to select it</p>
+  <div class="grid">
+    <div class="card"><div class="ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#d9b26f" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.5 8 20 19M8.5 16 20 5"/></svg></div><h3>Haircut</h3><div class="price">$00</div><p>Classic or modern cut, styled to finish.</p></div>
+    <div class="card"><div class="ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#d9b26f" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="9" width="18" height="6" rx="2"/><path d="M6 15v4M10 15v4M14 15v4M18 15v4"/></svg></div><h3>Fade / Buzz Cut</h3><div class="price">$00</div><p>Skin, low, mid or high fade.</p></div>
+    <div class="card"><div class="ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#d9b26f" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8c0 7 3 12 8 12s8-5 8-12"/><path d="M9 14c1 1 5 1 6 0"/></svg></div><h3>Beard Trim</h3><div class="price">$00</div><p>Shape-up and clean line.</p></div>
+    <div class="card"><div class="ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#d9b26f" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20 19 6l-2-2L3 18z"/><path d="M14 9l2 2"/></svg></div><h3>Head Shave</h3><div class="price">$00</div><p>Hot towel and smooth finish.</p></div>
+    <div class="card"><div class="ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#d9b26f" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M5 21c0-4 3-6 7-6s7 2 7 6"/></svg></div><h3>Kids Cut</h3><div class="price">$00</div><p>Gentle cuts for little ones.</p></div>
+    <div class="card"><div class="ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#d9b26f" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l2.6 5.3L20 8l-4 3.9.9 5.6L12 14.8 7.1 17.5 8 11.9 4 8l5.4-.7z"/></svg></div><h3>Haircut + Beard</h3><div class="price">$00</div><p>The full grooming package.</p></div>
+    <div class="card custom"><div class="ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#d9b26f" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></div><h3>Other / Custom</h3><p>Want something else? Select this and write it below.</p><input type="text" id="customText" maxlength="80" placeholder="Type your service here..."></div>
+  </div>
+</div></section>
+
+<section id="booking"><div class="wrap">
+  <h2>Choose Day &amp; Time</h2>
+  <div class="legend"><span><i class="dot a"></i>Available</span><span><i class="dot s"></i>Selected</span><span><i class="dot b"></i>Booked / Closed</span></div>
+  <h4 class="sub">Day</h4>
+  <div id="days" class="chips"></div>
+  <h4 class="sub">Time</h4>
+  <div id="times" class="chips"><p class="hint">Pick a day first</p></div>
+</div></section>
+
+<section id="gallery"><div class="wrap">
+  <h2>Our Work</h2>
+  <p class="gnote">Our style. Tap a tile to replace it with a real photo from your phone.</p>
+  <div class="photos"><div class="photo" data-i="0"><div class="ph"><svg viewBox="0 0 120 120"><rect x="22" y="48" width="58" height="52" rx="12" fill="#fff" fill-opacity=".95"/><rect x="18" y="34" width="66" height="20" rx="8" fill="#ffe08a"/><path d="M34 74c8-10 16 10 24 0s12 6 14 0" fill="none" stroke="#7c3aed" stroke-width="5" stroke-linecap="round"/><g transform="rotate(25 92 60)"><rect x="84" y="14" width="16" height="88" rx="6" fill="#fff" fill-opacity=".92"/><g stroke="#7c3aed" stroke-width="3" stroke-linecap="round"><path d="M84 24h-8M84 36h-8M84 48h-8M84 60h-8M84 72h-8M84 84h-8"/></g></g></svg></div><div class="lab">Hair styling<small>Tap to add your photo</small></div></div><div class="photo" data-i="1"><div class="ph"><svg viewBox="0 0 120 120"><rect x="38" y="8" width="44" height="78" rx="16" fill="#fff" fill-opacity=".94"/><rect x="34" y="84" width="52" height="18" rx="4" fill="#fff" fill-opacity=".65"/><g stroke="#fff" stroke-width="3" stroke-linecap="round"><path d="M40 104v8M48 104v8M56 104v8M64 104v8M72 104v8M80 104v8"/></g><circle cx="60" cy="30" r="8" fill="#22d3ee"/><rect x="50" y="48" width="20" height="6" rx="3" fill="#94a3b8"/><rect x="50" y="60" width="20" height="6" rx="3" fill="#94a3b8"/></svg></div><div class="lab">Skin fade<small>Tap to add your photo</small></div></div><div class="photo" data-i="2"><div class="ph"><svg viewBox="0 0 120 120"><g transform="rotate(-30 60 60)"><rect x="12" y="52" width="58" height="16" rx="8" fill="#fff" fill-opacity=".95"/><path d="M68 50h40l-8 20H68z" fill="#e2e8f0"/><circle cx="26" cy="60" r="3" fill="#0ea5e9"/></g><g fill="#fff" opacity=".9"><circle cx="30" cy="96" r="11"/><circle cx="50" cy="104" r="8"/><circle cx="18" cy="84" r="6"/><circle cx="72" cy="98" r="7"/></g></svg></div><div class="lab">Hot towel shave<small>Tap to add your photo</small></div></div><div class="photo" data-i="3"><div class="ph"><svg viewBox="0 0 120 120"><path d="M8 62C22 30 46 38 60 56 74 38 98 30 112 62 96 54 78 58 60 78 42 58 24 54 8 62Z" fill="#fff" fill-opacity=".95"/><path d="M34 92c8 10 44 10 52 0" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/><circle cx="60" cy="20" r="6" fill="#fff" opacity=".85"/></svg></div><div class="lab">Beard shape-up<small>Tap to add your photo</small></div></div><div class="photo" data-i="4"><div class="ph"><svg viewBox="0 0 120 120"><circle cx="60" cy="66" r="38" fill="#fff" fill-opacity=".95"/><path d="M30 44c4-24 56-30 62 0-18-12-44-12-62 0Z" fill="#7c3aed"/><path d="M60 14c-6 8 4 12 0 20" fill="none" stroke="#7c3aed" stroke-width="6" stroke-linecap="round"/><circle cx="46" cy="66" r="5" fill="#1e1b4b"/><circle cx="74" cy="66" r="5" fill="#1e1b4b"/><path d="M46 82c8 10 20 10 28 0" fill="none" stroke="#e11d48" stroke-width="5" stroke-linecap="round"/><circle cx="38" cy="78" r="5" fill="#fb7185" opacity=".7"/><circle cx="82" cy="78" r="5" fill="#fb7185" opacity=".7"/></svg></div><div class="lab">Kids cuts<small>Tap to add your photo</small></div></div><div class="photo" data-i="5"><div class="ph"><svg viewBox="0 0 120 120"><rect x="34" y="8" width="44" height="52" rx="14" fill="#fff" fill-opacity=".95"/><rect x="26" y="56" width="64" height="20" rx="8" fill="#fff" fill-opacity=".85"/><rect x="82" y="38" width="14" height="40" rx="6" fill="#fff" fill-opacity=".7"/><path d="M58 76v18M38 104h40" stroke="#fff" stroke-width="7" stroke-linecap="round"/></svg></div><div class="lab">Barber chair<small>Tap to add your photo</small></div></div></div>
+  <input type="file" id="photoPick" accept="image/*" style="display:none">
+</div></section>
+
+<section id="contact"><div class="wrap">
+  <h2>Visit Us</h2>
+  <div class="info">
+    <div><b>Address</b>Your shop address here</div>
+    <div><b>Hours</b>Mon-Sat: 10 AM - 6 PM<br>Sun: Closed</div>
+    <div><b>Phone / WhatsApp</b>Your phone number here</div>
+  </div>
+  <div class="mapbox">Google Map goes here</div>
+</div></section>
+
+<footer>&copy; Your Shop Name. Demo template, replace all placeholder text.</footer>
+<div id="bookbar">
+  <span id="sel">No service selected</span>
+  <a class="btn" id="bookbtn" href="#contact">Book on WhatsApp</a>
+</div>
+<a class="wa" id="wabtn" href="#contact" aria-label="Chat on WhatsApp"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21l1.6-4.8A8.5 8.5 0 1 1 8 19.6z"/><path d="M9 9c0 3 3 6 6 6l1.2-1.6-2-1-1 .8c-1-.4-2-1.4-2.4-2.4l.8-1-1-2z"/></svg></a>
+<script>
+var PHONE = ""; // shop WhatsApp number with country code, e.g. 15551234567
+var cards = document.querySelectorAll("#services .card");
+// Build the booking bar with JS and keep direct references (no id lookups)
+var oldBar = document.getElementById("bookbar");
+if(oldBar && oldBar.parentNode){ oldBar.parentNode.removeChild(oldBar); }
+var bar = document.createElement("div");
+bar.id = "bookbar";
+var sel = document.createElement("span");
+sel.textContent = "No service selected";
+var btn = document.createElement("button");
+btn.type = "button";
+btn.className = "btn";
+btn.textContent = "Confirm Booking";
+bar.appendChild(sel);
+bar.appendChild(btn);
+document.body.appendChild(bar);
+var wabtn = document.getElementById("wabtn");
+if(PHONE && wabtn){ wabtn.href = "https://wa.me/" + PHONE + "?text=" + encodeURIComponent("Hi, I have a question."); wabtn.target = "_blank"; }
+// ---- Booking settings (edit these for the real shop) ----
+var OPEN_HOUR = 10, CLOSE_HOUR = 18;   // 10 AM to 6 PM
+var CLOSED_DAYS = [0];                 // 0 = Sunday closed
+var SLOT_MINUTES = 30;
+// Slots already taken, format "YYYY-MM-DD HH:MM". Update this list (or connect a calendar later).
+var BOOKED = [];
+// DEMO ONLY: randomly marks some slots as taken so you can see how it looks. Set to false for real use.
+var DEMO_BUSY = true;
+// Where bookings are sent. Put a form/endpoint URL here (e.g. Formspree or a Google Apps Script web app).
+// If it is empty, the page runs in DEMO mode: the shop does NOT receive anything.
+var BOOKING_ENDPOINT = "";
+
+var chosenDay = null, chosenTime = null, chosenKey = null;
+// Build the day and time section with JS and keep direct references
+var oldSec = document.getElementById("booking");
+if(oldSec && oldSec.parentNode){ oldSec.parentNode.removeChild(oldSec); }
+var bookingSec = document.createElement("section");
+bookingSec.id = "booking";
+var bwrap = document.createElement("div");
+bwrap.className = "wrap";
+function mk(tag, cls, text){ var e = document.createElement(tag); if(cls){ e.className = cls; } if(text){ e.textContent = text; } return e; }
+bwrap.appendChild(mk("h2", "", "Choose Day & Time"));
+bwrap.appendChild(mk("h4", "sub", "Day"));
+var dayBox = mk("div", "chips");
+bwrap.appendChild(dayBox);
+bwrap.appendChild(mk("h4", "sub", "Time"));
+var timeBox = mk("div", "chips");
+timeBox.appendChild(mk("p", "hint", "Pick a day first"));
+bwrap.appendChild(timeBox);
+bwrap.appendChild(mk("h4", "sub", "Your details"));
+var formBox = mk("div", "form");
+var nameInput = mk("input"); nameInput.type = "text"; nameInput.placeholder = "Your name"; nameInput.maxLength = 60;
+var phoneInput = mk("input"); phoneInput.type = "tel"; phoneInput.placeholder = "Your phone number"; phoneInput.maxLength = 25;
+formBox.appendChild(nameInput); formBox.appendChild(phoneInput);
+bwrap.appendChild(formBox);
+var statusBox = mk("p", "status");
+bwrap.appendChild(statusBox);
+bookingSec.appendChild(bwrap);
+var anchor = document.getElementById("gallery") || document.getElementById("contact");
+if(anchor && anchor.parentNode){ anchor.parentNode.insertBefore(bookingSec, anchor); }
+else { document.body.appendChild(bookingSec); }
+var dayNames = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+var monthNames = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+function pad(n){ return (n<10?"0":"") + n; }
+function dateKey(d){ return d.getFullYear() + "-" + pad(d.getMonth()+1) + "-" + pad(d.getDate()); }
+function isTaken(key, hhmm, h, m){
+  if(BOOKED.indexOf(key + " " + hhmm) > -1) return true;
+  if(DEMO_BUSY){
+    var seed = (parseInt(key.replace(/-/g,"")) + h*7 + m) % 5;
+    return seed === 0 || seed === 3;
+  }
+  return false;
+}
+function buildDays(){
+  dayBox.innerHTML = "";
+  var today = new Date();
+  for(var i=0;i<8;i++){
+    var d = new Date(today.getFullYear(), today.getMonth(), today.getDate()+i);
+    var closed = CLOSED_DAYS.indexOf(d.getDay()) > -1;
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "chip" + (closed ? " off" : "");
+    b.disabled = closed;
+    b.innerHTML = dayNames[d.getDay()] + "<small>" + d.getDate() + " " + monthNames[d.getMonth()] + (closed ? "<br>Closed" : "") + "</small>";
+    (function(dd, bb){
+      bb.addEventListener("click", function(){
+        var same = chosenDay && dateKey(chosenDay) === dateKey(dd);
+        dayBox.querySelectorAll(".chip").forEach(function(x){ x.classList.remove("on"); });
+        chosenTime = null;
+        if(same){ chosenDay = null; }
+        else { chosenDay = dd; bb.classList.add("on"); }
+        buildTimes(); update();
+      });
+    })(d, b);
+    dayBox.appendChild(b);
+  }
+}
+function buildTimes(){
+  timeBox.innerHTML = "";
+  if(!chosenDay){ timeBox.innerHTML = '<p class="hint">Pick a day first</p>'; return; }
+  var key = dateKey(chosenDay), now = new Date();
+  var isToday = key === dateKey(now);
+  for(var mins = OPEN_HOUR*60; mins < CLOSE_HOUR*60; mins += SLOT_MINUTES){
+    var h = Math.floor(mins/60), m = mins%60, hhmm = pad(h) + ":" + pad(m);
+    var past = isToday && (h*60+m) <= (now.getHours()*60 + now.getMinutes());
+    var taken = isTaken(key, hhmm, h, m);
+    var label = ((h%12)||12) + ":" + pad(m) + (h<12 ? " AM" : " PM");
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "chip time" + ((taken||past) ? " off" : "");
+    b.disabled = taken || past;
+    b.textContent = label;
+    b.title = taken ? "Booked" : (past ? "Time passed" : "Available");
+    (function(l, k, bb){
+      bb.addEventListener("click", function(){
+        var same = chosenTime === l;
+        timeBox.querySelectorAll(".chip").forEach(function(x){ x.classList.remove("on"); });
+        if(same){ chosenTime = null; chosenKey = null; }
+        else { chosenTime = l; chosenKey = k; bb.classList.add("on"); }
+        update();
+      });
+    })(label, hhmm, b);
+    timeBox.appendChild(b);
+  }
+}
+function update(){
+  var names = [], total = 0;
+  cards.forEach(function(c){
+    if(c.classList.contains("selected")){
+      if(c.classList.contains("custom")){
+        var ct = c.querySelector("input");
+        var txt = ct && ct.value.trim();
+        names.push(txt ? "Other: " + txt : "Other (to be discussed)");
+      } else {
+        names.push(c.querySelector("h3").textContent);
+        var pr = c.querySelector(".price");
+        total += pr ? (parseFloat(pr.textContent.replace(/[^0-9.]/g,"")) || 0) : 0;
+      }
+    }
+  });
+  if(!names.length){
+    bar.classList.remove("show"); bookingSec.classList.remove("show");
+    if(document.body.classList){ document.body.classList.remove("hasbar"); }
+    chosenDay = null; chosenTime = null; return;
+  }
+  var firstShow = !bookingSec.classList.contains("show");
+  bookingSec.classList.add("show");
+  if(firstShow){ buildDays(); buildTimes(); }
+  bar.classList.add("show");
+  if(document.body.classList){ document.body.classList.add("hasbar"); }
+  var when = "";
+  if(chosenDay){
+    when = dayNames[chosenDay.getDay()] + " " + chosenDay.getDate() + " " + monthNames[chosenDay.getMonth()];
+    if(chosenTime) when += ", " + chosenTime;
+  }
+  sel.textContent = names.join(" + ") + (total ? " | $" + total : "") + (when ? " | " + when : " | Pick day & time");
+  var ready = chosenDay && chosenTime;
+  summary = { services: names.join(", "), when: when, total: total };
+  btn.style.opacity = ready ? "1" : ".6";
+}
+var summary = null;
+// ---- Ticket and payment settings ----
+var SHOP_NAME = "Sharp Cuts Barbershop";
+var COUNTRY_CODE = "1";   // added when a customer types a local number (1 = USA, 92 = Pakistan, 44 = UK)
+// How customers pay for each method. "text" is shown to the customer. "link" (optional) adds an "Open payment page" button.
+// Card / PayPal links come from Stripe, PayPal.me or Square. Customers pay on THEIR page, never on this site.
+var PAY_DETAILS = {
+  "Card":      { text: "Pay by credit/debit card on our secure payment page, then type the receipt number below.", link: "" },
+  "Zelle":     { text: "Send with Zelle to: (your Zelle email or phone number)", link: "" },
+  "Cash App":  { text: "Send with Cash App to: $(your cashtag)", link: "" },
+  "PayPal":    { text: "Pay with PayPal (Friends & Family or Goods).", link: "" },
+  "Apple Pay": { text: "Pay with Apple Pay on our payment page, then type the receipt number below.", link: "" },
+  "Other":     { text: "Tell us how you paid in the reference box (bank transfer, Venmo, etc.).", link: "" }
+};
+var PAY_METHODS = ["Card", "Zelle", "Cash App", "PayPal", "Apple Pay", "Other"];
+var payMethod = "Card";
+var payChoice = "shop";
+
+// Payment choice inside the booking form
+bwrap.insertBefore(mk("h4", "sub", "Payment"), statusBox);
+var payRow = mk("div", "chips");
+var payShop = mk("button", "chip on", "Pay at shop"); payShop.type = "button";
+var payDone = mk("button", "chip", "Already paid"); payDone.type = "button";
+var payNow = mk("button", "chip", "Pay now"); payNow.type = "button";
+payRow.appendChild(payShop); payRow.appendChild(payNow); payRow.appendChild(payDone);
+bwrap.insertBefore(payRow, statusBox);
+var methodRow = mk("div", "chips");
+methodRow.style.display = "none";
+methodRow.style.marginTop = "12px";
+var methodBtns = [];
+PAY_METHODS.forEach(function(m){
+  var mb = mk("button", "chip" + (m === payMethod ? " on" : ""), m);
+  mb.type = "button";
+  mb.addEventListener("click", function(){
+    payMethod = m;
+    methodBtns.forEach(function(x){ x.classList.remove("on"); });
+    mb.classList.add("on");
+    refreshPay();
+  });
+  methodBtns.push(mb);
+  methodRow.appendChild(mb);
+});
+bwrap.insertBefore(methodRow, statusBox);
+var payLink = mk("button", "btn wa2", "Pay by card online");
+payLink.type = "button";
+payLink.style.display = "none";
+payLink.style.marginTop = "12px";
+payLink.addEventListener("click", function(){ var d = PAY_DETAILS[payMethod]; if(d && d.link){ window.open(d.link, "_blank"); } });
+bwrap.insertBefore(payLink, statusBox);
+var payRef = mk("input", "payinput"); payRef.type = "text"; payRef.maxLength = 60;
+payRef.placeholder = "Payment reference / transaction ID";
+payRef.style.display = "none";
+bwrap.insertBefore(payRef, statusBox);
+var payNote = mk("p", "hint", "");
+payNote.style.display = "none";
+bwrap.insertBefore(payNote, statusBox);
+function setPay(v){
+  payChoice = v;
+  [["shop", payShop], ["now", payNow], ["paid", payDone]].forEach(function(pair){
+    if(pair[0] === v){ pair[1].classList.add("on"); } else { pair[1].classList.remove("on"); }
+  });
+  var online = v !== "shop";
+  payRef.style.display = online ? "block" : "none";
+  payRef.placeholder = v === "paid" ? "Payment reference / transaction ID (required)" : "Payment reference (add it after you pay, optional)";
+  payNote.style.display = online ? "block" : "none";
+  methodRow.style.display = online ? "flex" : "none";
+  refreshPay();
+}
+function refreshPay(){
+  var d = PAY_DETAILS[payMethod] || { text: "", link: "" };
+  payNote.textContent = d.text;
+  payLink.textContent = "Open " + payMethod + " payment page";
+  payLink.style.display = (payChoice !== "shop" && d.link) ? "inline-block" : "none";
+}
+payShop.addEventListener("click", function(){ setPay("shop"); });
+payNow.addEventListener("click", function(){ setPay("now"); });
+payDone.addEventListener("click", function(){ setPay("paid"); });
+
+function waNumber(ph){
+  var d = ph.replace(/[^0-9]/g, "");
+  if(d.indexOf("00") === 0){ d = d.slice(2); }
+  else if(d.charAt(0) === "0"){ d = COUNTRY_CODE + d.slice(1); }
+  else if(d.length <= 10){ d = COUNTRY_CODE + d; }
+  return d;
+}
+function newId(){
+  return "SC-" + Date.now().toString(36).toUpperCase().slice(-5) + Math.floor(Math.random()*36).toString(36).toUpperCase();
+}
+function payText(t){
+  var r = t.payRef ? ", ref " + t.payRef : "";
+  if(t.payStatus === "paid"){ return "PAID via " + (t.payMethod || "n/a") + " (customer says)" + r; }
+  if(t.payStatus === "now"){ return "PAYING NOW via " + (t.payMethod || "n/a") + " - manager to confirm" + r; }
+  return "NOT PAID - pay at shop";
+}
+function ticketText(t){
+  return ["*BOOKING TICKET*", "Ticket: " + t.id, "Shop: " + SHOP_NAME, "Name: " + t.name, "Phone: " + t.phone,
+    "Service: " + t.services, "Date: " + t.dateText, "Time: " + t.time, "Payment: " + payText(t)].join("\n");
+}
+function saveTicket(t){ try{ localStorage.setItem("lastTicket", JSON.stringify(t)); }catch(e){} }
+function loadTicket(){ try{ var r = localStorage.getItem("lastTicket"); return r ? JSON.parse(r) : null; }catch(e){ return null; } }
+function openWA(num, text){ window.open("https://wa.me/" + num + "?text=" + encodeURIComponent(text), "_blank"); }
+
+function wrapText(ctx, text, maxW){
+  var words = String(text).split(" "), lines = [], cur = "";
+  words.forEach(function(w){
+    var test = cur ? cur + " " + w : w;
+    if(ctx.measureText(test).width > maxW && cur){ lines.push(cur); cur = w; } else { cur = test; }
+  });
+  if(cur){ lines.push(cur); }
+  return lines;
+}
+function drawTicket(t){
+  var W = 720, pad = 44, rows = [["Ticket", t.id], ["Name", t.name], ["Phone", t.phone], ["Service", t.services],
+    ["Date", t.dateText], ["Time", t.time], ["Payment", payText(t)]];
+  var cv = document.createElement("canvas");
+  var ctx = cv.getContext("2d");
+  cv.width = W;
+  ctx.font = "bold 28px Arial";
+  var layout = rows.map(function(r){ return { k: r[0], lines: wrapText(ctx, r[1], W - pad*2 - 190) }; });
+  var h = 220 + layout.reduce(function(a, r){ return a + 52 + (r.lines.length - 1) * 34; }, 0) + 90;
+  cv.height = h;
+  var g = ctx.createLinearGradient(0, 0, 0, h);
+  g.addColorStop(0, "#141b2f"); g.addColorStop(1, "#0a0e1a");
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, h);
+  ctx.strokeStyle = "#d9b26f"; ctx.lineWidth = 4; ctx.strokeRect(14, 14, W - 28, h - 28);
+  ctx.textAlign = "center"; ctx.fillStyle = "#d9b26f";
+  ctx.font = "bold 22px Arial"; ctx.fillText(SHOP_NAME.toUpperCase(), W/2, 78);
+  ctx.fillStyle = "#f6f1e7"; ctx.font = "bold 46px Georgia"; ctx.fillText("BOOKING TICKET", W/2, 138);
+  ctx.fillStyle = "#97a0b5"; ctx.font = "20px Arial"; ctx.fillText("Show this ticket at the shop", W/2, 174);
+  var y = 232;
+  layout.forEach(function(r){
+    ctx.textAlign = "left"; ctx.fillStyle = "#97a0b5"; ctx.font = "24px Arial"; ctx.fillText(r.k, pad, y);
+    ctx.textAlign = "right"; ctx.fillStyle = "#d9b26f"; ctx.font = "bold 28px Arial";
+    r.lines.forEach(function(ln, i){ ctx.fillText(ln, W - pad, y + i * 34); });
+    var bottom = y + (r.lines.length - 1) * 34 + 20;
+    ctx.strokeStyle = "#38426a"; ctx.setLineDash([6, 6]); ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(pad, bottom); ctx.lineTo(W - pad, bottom); ctx.stroke(); ctx.setLineDash([]);
+    y = bottom + 32;
+  });
+  ctx.textAlign = "center"; ctx.fillStyle = "#97a0b5"; ctx.font = "18px Arial";
+  ctx.fillText("Thank you for booking with us", W/2, h - 42);
+  return cv;
+}
+function ticketBlob(t, cb){
+  var cv = drawTicket(t);
+  if(cv.toBlob){ cv.toBlob(cb, "image/png"); } else { cb(null); }
+}
+function saveTicketPng(t, note, keepMsg){
+  ticketBlob(t, function(blob){
+    if(!blob){ note.textContent = "Could not create the image on this device."; return; }
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "ticket-" + t.id + ".png";
+    document.body.appendChild(a); a.click();
+    setTimeout(function(){ if(a.parentNode){ a.parentNode.removeChild(a); } }, 500);
+    if(!keepMsg){ note.textContent = "Ticket image saved to your phone."; }
+  });
+}
+function shareTicketPng(t, note, pre){
+  // pre = image made in advance, so share() runs right at the tap (browsers require this)
+  var blob = pre && pre.blob;
+  if(!blob){ note.textContent = "Preparing the image, tap again in a second."; return; }
+  var file = null;
+  try{ file = new File([blob], "ticket-" + t.id + ".png", { type: "image/png" }); }catch(e){}
+  if(!navigator.share){
+    note.textContent = "This page cannot open the share screen (it needs https and a phone browser). The ticket image was saved instead: attach it in WhatsApp.";
+    saveTicketPng(t, note, true);
+    return;
+  }
+  if(file && navigator.canShare && navigator.canShare({ files: [file] })){
+    navigator.share({ files: [file], title: "Booking ticket", text: "Booking ticket " + t.id }).catch(function(err){
+      if(err && err.name === "AbortError"){ return; }
+      note.textContent = "Share was blocked (" + (err && err.name ? err.name : "error") + "). The ticket image was saved instead: attach it in WhatsApp.";
+      saveTicketPng(t, note, true);
+    });
+  } else {
+    note.textContent = "This browser cannot share images. The ticket image was saved instead: attach it in WhatsApp.";
+    saveTicketPng(t, note, true);
+  }
+}
+function showTicket(t){
+  var o = mk("div", "done");
+  var box = mk("div", "donebox");
+  box.appendChild(mk("h3", "", "Your Booking Ticket"));
+  box.appendChild(mk("p", "tsub", "Show this ticket at the shop"));
+  var shown = false;
+  try{
+    var tv = mk("img", "tpreview");
+    tv.alt = "Your booking ticket";
+    tv.src = drawTicket(t).toDataURL("image/png");
+    box.appendChild(tv);
+    box.appendChild(mk("p", "tsave", "Press and hold the ticket picture, then choose Save image. Show it at the shop."));
+    shown = true;
+  }catch(e){}
+  if(!shown){
+    var rows = [["Ticket", t.id], ["Name", t.name], ["Phone", t.phone], ["Service", t.services],
+                ["Date", t.dateText], ["Time", t.time], ["Payment", payText(t)]];
+    rows.forEach(function(r){
+      var row = mk("div", "trow");
+      row.appendChild(mk("span", "", r[0]));
+      row.appendChild(mk("b", "", r[1]));
+      box.appendChild(row);
+    });
+  }
+  var note = mk("p", "tnote", "");
+  var btns = mk("div", "tbtns");
+  var pre = { blob: null };
+  ticketBlob(t, function(bl){ pre.blob = bl; });
+  var shareImg = mk("button", "btn wa2", "Share ticket image"); shareImg.type = "button";
+  shareImg.addEventListener("click", function(){ shareTicketPng(t, note, pre); });
+  var savePng = mk("button", "btn alt2", "Download ticket PNG"); savePng.type = "button";
+  savePng.addEventListener("click", function(){ saveTicketPng(t, note); });
+  var toMgr = mk("a", "btn wa2", "Send ticket details to the shop (WhatsApp)");
+  toMgr.target = "_blank"; toMgr.rel = "noopener";
+  toMgr.href = PHONE ? "https://wa.me/" + PHONE + "?text=" + encodeURIComponent(ticketText(t)) : "#";
+  toMgr.addEventListener("click", function(e){
+    if(!PHONE){ if(e && e.preventDefault){ e.preventDefault(); } note.textContent = "Shop WhatsApp number is not set yet (demo)."; }
+  });
+  var close = mk("button", "btn alt2", "Close"); close.type = "button";
+  close.addEventListener("click", function(){ if(o.parentNode){ o.parentNode.removeChild(o); } });
+  btns.appendChild(toMgr); btns.appendChild(shareImg); btns.appendChild(savePng); btns.appendChild(close);
+  box.appendChild(btns);
+  box.appendChild(note);
+  o.appendChild(box);
+  document.body.appendChild(o);
+}
+// "My Ticket" link in the top menu (shows the last booking again)
+var navEl = document.querySelector ? document.querySelector(".links") : null;
+var myTicket = mk("a", "", "My Ticket");
+myTicket.href = "#";
+myTicket.style.display = "none";
+myTicket.addEventListener("click", function(e){ if(e && e.preventDefault){ e.preventDefault(); } var t = loadTicket(); if(t){ showTicket(t); } });
+if(navEl){ navEl.appendChild(myTicket); }
+if(loadTicket()){ myTicket.style.display = "inline"; }
+
+function resetAll(){
+  cards.forEach(function(c){ c.classList.remove("selected"); });
+  nameInput.value = ""; phoneInput.value = ""; payRef.value = ""; setPay("shop");
+  payMethod = "Card";
+  methodBtns.forEach(function(x){ if(x.textContent === "Card"){ x.classList.add("on"); } else { x.classList.remove("on"); } });
+  refreshPay();
+  statusBox.textContent = "";
+  chosenDay = null; chosenTime = null; chosenKey = null;
+  update();
+}
+function confirmBooking(){
+  if(!summary){ return; }
+  statusBox.textContent = "";
+  function fail(msg){
+    statusBox.textContent = msg;
+    if(bookingSec.scrollIntoView){ bookingSec.scrollIntoView({behavior:"smooth"}); }
+  }
+  if(!chosenDay || !chosenTime){ fail("Please pick a day and a time."); return; }
+  var nm = nameInput.value.trim(), ph = phoneInput.value.trim();
+  if(!nm || ph.replace(/[^0-9]/g,"").length < 7){ fail("Please enter your name and a valid phone number."); return; }
+  var ref = payRef.value.trim();
+  if(payChoice === "paid" && !ref){ fail("Please type your payment reference (receipt or transaction ID), or choose Pay at shop."); return; }
+  var t = {
+    id: newId(), name: nm, phone: ph, services: summary.services,
+    date: dateKey(chosenDay), time: chosenTime,
+    dateText: dayNames[chosenDay.getDay()] + " " + chosenDay.getDate() + " " + monthNames[chosenDay.getMonth()] + " " + chosenDay.getFullYear(),
+    payStatus: payChoice, payMethod: payChoice !== "shop" ? payMethod : "", payRef: payChoice !== "shop" ? ref : ""
+  };
+  BOOKED.push(t.date + " " + chosenKey);
+  saveTicket(t);
+  myTicket.style.display = "inline";
+  if(BOOKING_ENDPOINT && typeof fetch === "function"){
+    try{
+      fetch(BOOKING_ENDPOINT, { method: "POST", headers: { "Content-Type": "application/json", "Accept": "application/json" }, body: JSON.stringify(t) })
+        .catch(function(){});
+    }catch(e){}
+  }
+  resetAll();
+  showTicket(t);
+}
+btn.addEventListener("click", confirmBooking);
+cards.forEach(function(c){
+  c.addEventListener("click", function(){
+    c.classList.toggle("selected");
+    var ci = c.classList.contains("custom") && c.querySelector("input");
+    if(ci && c.classList.contains("selected")){ ci.focus(); }
+    update();
+  });
+});
+var customInput = document.getElementById("customText");
+if(customInput){
+  customInput.addEventListener("click", function(e){
+    e.stopPropagation();
+    var card = customInput.closest(".card");
+    if(card && !card.classList.contains("selected")){ card.classList.add("selected"); update(); }
+  });
+  customInput.addEventListener("input", function(){ update(); });
+}
+
+// ---- Gallery: real photos ----
+// Option 1: put photo file names here (files in a "photos" folder next to this page), e.g. ["photos/cut1.jpg","photos/cut2.jpg"]
+var PHOTO_URLS = [];
+// Option 2: tap an empty box and choose a photo from the phone (shown on this device only, not saved).
+var photoSlots = document.querySelectorAll ? document.querySelectorAll(".photo[data-i]") : [];
+var photoPick = document.getElementById("photoPick");
+var activeSlot = null;
+function putPhoto(slot, src){
+  var im = document.createElement("img");
+  im.alt = "Haircut by the shop";
+  im.src = src;
+  slot.appendChild(im);
+  slot.classList.add("has");
+}
+photoSlots.forEach(function(slot, i){
+  if(PHOTO_URLS[i]){ putPhoto(slot, PHOTO_URLS[i]); }
+  slot.addEventListener("click", function(){
+    if(slot.classList.contains("has") || !photoPick){ return; }
+    activeSlot = slot;
+    photoPick.click();
+  });
+});
+if(photoPick){
+  photoPick.addEventListener("change", function(){
+    var f = photoPick.files && photoPick.files[0];
+    if(f && activeSlot && typeof URL !== "undefined" && URL.createObjectURL){ putPhoto(activeSlot, URL.createObjectURL(f)); }
+    photoPick.value = "";
+  });
+}
+</script>
+</body>
+</html>
